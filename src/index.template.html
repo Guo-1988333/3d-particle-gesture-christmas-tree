@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星光圣诞树 · 3D 粒子手势交互</title>
+<meta name="description" content="3D 粒子圣诞树：摄像头手势交互、内置圣诞铃声、照片 DIY，可导出专属版本发给朋友。">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="ui">
+  <div id="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.6l2.5 6.6 6.9.4-5.3 4.4 1.8 6.8L12 16.2 6.1 19.8l1.8-6.8L2.6 8.6l6.9-.4z" fill="currentColor"/></svg>
+    <div><b id="brandName">星光圣诞</b><span id="brandSub">A LITTLE CHRISTMAS MAGIC</span></div>
+  </div>
+
+  <div id="hero">
+    <div class="tag" id="enTag">CHRISTMAS, IN YOUR HANDS</div>
+    <h1 id="title">把回忆，<br>藏进一树星光。</h1>
+    <p id="subtitle">张开手，让星光散落。<br>轻轻一握，把珍藏的瞬间带到眼前。</p>
+  </div>
+
+  <div id="topbar">
+    <span id="perf" title="帧率"></span>
+    <button class="chip" id="btnAlbum">📷 照片与祝福</button>
+    <label class="chip slider-chip" title="调节星光亮度">
+      <span>✦ 星光</span>
+      <input type="range" id="rngStarlight" min="0.15" max="1.5" step="0.02">
+      <em id="valStarlight">65%</em>
+    </label>
+    <button class="chip" id="btnGesture">🖐 开启手势</button>
+    <button class="chip" id="btnGuide">手势指南</button>
+    <button class="chip" id="btnMusic">♪ 音乐</button>
+    <button class="chip" id="btnFull">全屏</button>
+    <button class="chip" id="btnPanel">设置</button>
+  </div>
+
+  <div id="albumPop" hidden>
+    <div class="album-head">
+      <span>✦ 回忆与祝福</span>
+      <button id="albumClose" title="收起">✕</button>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="btnPhotos">＋ 加入我的照片</button>
+      <button class="btn ghost" id="btnBless">✎ 定制祝福</button>
+    </div>
+    <div class="note" id="photoNote">还没有照片 · 点击上方按钮添加</div>
+    <div id="thumbs"></div>
+    <div id="countdown" hidden>
+      <div class="cd-title">距离圣诞节</div>
+      <div class="cd-grid"><span><b id="cdD">0</b>天</span><span><b id="cdH">0</b>时</span><span><b id="cdM">0</b>分</span><span><b id="cdS">0</b>秒</span></div>
+    </div>
+  </div>
+
+  <div id="shapes">
+    <div class="hint"><span id="hintEn">THE CHRISTMAS TREE</span><b id="hintCn">让美好，慢慢聚拢</b></div>
+    <div class="style-pills" id="treeStyles">
+      <button data-tstyle="frostsilk">覆雪丝绸</button>
+      <button data-tstyle="classic">经典星光</button>
+      <button data-tstyle="golden">璀璨流金</button>
+      <button data-tstyle="ribbon">冰晶丝绸</button>
+      <button data-tstyle="snowfir">北欧覆雪</button>
+    </div>
+    <div class="tabs" id="shapeTabs">
+      <button data-shape="tree"><i>🎄</i>圣诞树</button>
+      <button data-shape="galaxy"><i>✦</i>星光云</button>
+      <button data-shape="wreath"><i>🦌</i>麋鹿雪橇</button>
+      <button data-shape="heart"><i>♡</i>爱心</button>
+    </div>
+  </div>
+
+  <div id="cam" class="off">
+    <video id="video" playsinline muted></video>
+    <canvas id="camOverlay" width="320" height="240"></canvas>
+    <div id="camLabel">摄像头未开启</div>
+  </div>
+
+  <div id="signature"></div>
+  <aside id="panel" hidden></aside>
+  <div id="fwPhotos" aria-hidden="true"></div>
+
+  <div id="frame" hidden>
+    <div class="frame-card" id="frameCard">
+      <div class="frame-photo"><img id="frameImg" alt=""></div>
+      <div class="frame-bar">
+        <button id="framePrev" title="上一张">‹</button>
+        <div class="frame-cap"><b id="frameCap"></b><span id="frameIdx"></span></div>
+        <button id="frameNext" title="下一张">›</button>
+        <button id="frameClose" title="关闭">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="guide" hidden></div>
+  <div id="toast"></div>
+  <div id="cursor" hidden></div>
+</div>
+
+<div id="start">
+  <div class="start-card">
+    <div class="start-star">✦</div>
+    <h2 id="startTitle">把回忆，藏进一树星光</h2>
+    <p id="startSub">3D 粒子圣诞树 · 手势交互 · 圣诞铃声</p>
+    <button class="btn gold big" id="btnStart">✦ 开启圣诞夜</button>
+    <div class="start-note">点击后开始播放音乐与开场动画 · 照片只在本机处理，不会上传</div>
+    <div class="start-mini">
+      <label class="mini"><input type="checkbox" id="chkIntro" checked> 播放开场动画</label>
+      <label class="mini"><input type="checkbox" id="chkCam"> 同时开启摄像头手势</label>
+    </div>
+  </div>
+</div>
+
+<div id="fatal" hidden></div>
+<input type="file" id="filePhotos" accept="image/*" multiple hidden>
+<input type="file" id="fileMusic" accept="audio/*" hidden>
+
+<script id="audio-data">/*__AUDIO__*/</script>
+<script id="diy-data">/*__DIY__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

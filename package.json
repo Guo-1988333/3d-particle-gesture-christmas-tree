@@ -1,0 +1,22 @@
+{
+  "name": "3d-particle-gesture-christmas-tree",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "3d粒子手势交互圣诞树 — 零依赖单文件 WebGL2 3D 星尘粒子圣诞树、摄像头手势交互、动态麋鹿拉雪橇与照片 DIY",
+  "scripts": {
+    "start": "node tools/serve.mjs 8765 --open",
+    "serve": "node tools/serve.mjs 8765",
+    "build": "node build.mjs"
+  },
+  "keywords": [
+    "christmas-tree",
+    "webgl2",
+    "3d-particles",
+    "hand-gesture",
+    "mediapipe",
+    "圣诞树",
+    "3d粒子手势交互圣诞树"
+  ],
+  "license": "MIT"
+}
