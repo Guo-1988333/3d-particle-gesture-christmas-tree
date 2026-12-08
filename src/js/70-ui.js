@@ -45,6 +45,7 @@ const UI = {
     World.scatterTarget = 0;
     setCFG('shape', shape);
     Morph.go(shape, 1.7);
+    startGenFx(shape);
     Bus.emit('shape', shape);
     Bus.emit('sfx', fromGesture ? (shape === 'galaxy' ? 'scatter' : 'gather') : 'switch');
   },
@@ -69,6 +70,7 @@ const UI = {
       const st = b.dataset.tstyle;
       if (st === CFG.treeStyle) return;
       setCFG('treeStyle', st);
+      startGenFx('tree');
       this.syncShape();
       Bus.emit('sfx', 'switch');
       const info = TREE_STYLES[st];
@@ -337,7 +339,7 @@ const PANEL_SCHEMA = [
     { type: 'note', text: '圣诞树完全生成前全程播放《叮叮当》，顶星点亮完成生成时切换《圣诞氛围》1.2 倍速，随后自动轮播目录内三首音乐。' },
   ] },
   { title: '外观', items: [
-    { type: 'sel', key: 'treeStyle', label: '树形款式', options: [['frostsilk', '覆雪丝绸'], ['classic', '经典星光'], ['golden', '璀璨流金'], ['ribbon', '冰晶丝绸'], ['snowfir', '北欧覆雪']] },
+    { type: 'sel', key: 'treeStyle', label: '树形款式', options: [['frostsilk', '覆雪丝绸'], ['classic', '紫粉星芒'], ['golden', '翡翠数据流'], ['ribbon', '炽金暖焰'], ['snowfir', '全息冰蓝']] },
     { type: 'sel', key: 'theme', label: '主题配色', options: [['gold', '流金'], ['ice', '冰雪'], ['classic', '经典红绿'], ['dream', '梦幻紫']] },
     { type: 'sel', key: 'quality', label: '画质', options: [['low', '流畅'], ['mid', '均衡'], ['high', '精细']] },
     { type: 'range', key: 'starlight', label: '星光亮度', min: 0.15, max: 1.5, step: 0.02, fmt: v => Math.round(v * 100) + '%' },

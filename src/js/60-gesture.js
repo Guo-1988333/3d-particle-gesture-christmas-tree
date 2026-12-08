@@ -343,6 +343,7 @@ const Gesture = {
       const keys = Object.keys(TREE_STYLES);
       const nx = keys[(keys.indexOf(CFG.treeStyle) + 1) % keys.length];
       setCFG('treeStyle', nx);
+      startGenFx('tree');
       UI.syncShape();
       Bus.emit('sfx', 'switch');
       Bus.emit('toast', '🤙 圣诞树款式：' + TREE_STYLES[nx].name);

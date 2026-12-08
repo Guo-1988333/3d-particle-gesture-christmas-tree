@@ -19,6 +19,10 @@ function startLoop() {
     World.flash = Math.max(0, World.flash - dt * 0.9);
     if (!Intro.active) Morph.update(dt);   // 开场期间由导演直接控制造型权重
     if (!Intro.active) {
+      if (World.growAnim) { World.grow = Math.min(1, World.grow + dt / 2.4); if (World.grow >= 1) World.growAnim = false; }
+      if (World.sweep != null && World.sweep < 2) World.sweep = Math.min(2, World.sweep + dt / 2.0);
+    }
+    if (!Intro.active) {
       // 3D 漫天星海爆发 / 磁力聚拢平滑过渡
       const scSpeed = World.scatterTarget > World.scatter ? 3.2 : 3.8;
       World.scatter = damp(World.scatter, World.scatterTarget, scSpeed, dt);

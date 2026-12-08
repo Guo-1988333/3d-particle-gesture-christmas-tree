@@ -98,10 +98,10 @@ const SHAPES = {
 const SHAPE_KEYS = ['tree', 'galaxy', 'wreath', 'heart'];
 const TREE_STYLES = {
   frostsilk: { name: '覆雪丝绸', desc: '覆雪丝绸树' },
-  classic:   { name: '经典星光', desc: '经典星光树' },
-  golden:    { name: '璀璨流金', desc: '璀璨流金树' },
-  ribbon:    { name: '冰晶丝绸', desc: '冰晶丝绸树' },
-  snowfir:   { name: '北欧覆雪', desc: '北欧覆雪树' },
+  classic:   { name: '紫粉星芒', desc: '粒子汇聚 · 紫粉星光圣诞树' },
+  golden:    { name: '翡翠数据流', desc: '数据流瀑布 · 赛博翡翠矩阵树' },
+  ribbon:    { name: '炽金暖焰', desc: '流金星火 · 漫天暖心粒子树' },
+  snowfir:   { name: '全息冰蓝', desc: '3D全息波浪 · 冰蓝粒子特效树' },
 };
 
 // ---- 主题（配色）----

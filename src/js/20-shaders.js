@@ -339,7 +339,10 @@ layout(location=6) in vec4 aCol;
 layout(location=7) in vec4 aRnd;
 layout(location=8) in float aGrow;
 layout(location=9) in vec4 aCol2;
+layout(location=10) in vec4 aGal;
+layout(location=11) in vec4 aHrt;
 uniform mat4 uViewProj, uModel;
+uniform float uSweep;
 uniform vec4 uW;
 uniform float uWSpiral, uWCloud, uMorph, uScatter, uTime, uPxScale, uSizeMul, uAudio, uReveal, uReflect, uBright, uStarlight;
 uniform float uGrow, uSpin, uGrowTop;
@@ -361,63 +364,85 @@ void main(){
     float dx = 0.0, dy = 0.0, dz = 0.0;
     float spd = uTime * 6.4;
     if(tag >= 10.0){
-      // 麋鹿四蹄交替屈膝抬腿 + 踏空前迈 + 发力后蹬
-      int code = int(floor(tag)) - 10;
-      float deer = code >= 4 ? 1.0 : 0.0;
-      int leg = code - int(deer) * 4;
+      // 四鹿错拍：四蹄交替屈膝抬腿 + 踏空前迈 + 发力后蹬
+      float code = floor(tag) - 10.0;
+      float deer = floor(code / 4.0);
+      float legF = code - deer * 4.0;
       float sL = fract(tag);
-      float bPh = spd + deer * 2.45;
-      float isHind = leg >= 2 ? 1.0 : 0.0;
+      float bPh = spd + deer * 1.57;
+      float isHind = legF > 1.5 ? 1.0 : 0.0;
       // 肩/胯根部精确跟随躯干对应部位起伏，确保腿根不断裂
       float hipK = isHind > 0.5 ? 0.04 : 0.30;
       float rootDy = sin(bPh - 0.6)*0.055 + hipK*sin(bPh - 1.15)*0.072;
       float rootDx = cos(bPh)*0.020 + hipK*cos(bPh - 1.15)*0.026;
-      float lPh = bPh + isHind * 3.08 + ((leg == 1 || leg == 3) ? 0.92 : 0.0);
+      float lPh = bPh + isHind * 3.08 + (mod(legF, 2.0) > 0.5 ? 0.92 : 0.0);
       float stride = -sin(lPh) * 0.25 * pow(sL, 1.12);
       float kneeFold = max(0.0, cos(lPh)) * max(0.0, sL - 0.42) * 0.22;
       float lift = max(0.0, cos(lPh)) * 0.21 * sL + sin(sL * 3.14159) * max(0.0, cos(lPh - 0.45)) * 0.085;
       dx = rootDx + stride + kneeFold;
       dy = rootDy + lift;
-    } else if(tag >= 5.0){
-      // 雪橇滑撬底部持续向后飞涌扩散的魔法星尘流
-      float sW = fract(fract(tag) + uTime * 0.48);
-      dx = sW * 2.55;
-      dy = -pow(sW, 1.25) * 0.44 + sin(sW * 6.0 - uTime * 3.0) * 0.05;
-      dz = (aRnd.z - 0.5) * 0.68 * sW;
-      wakeFade = mix(1.0, smoothstep(0.0, 0.12, sW) * smoothstep(1.0, 0.72, sW), uW.z);
-    } else if(tag >= 4.0){
-      // 雪橇牵引轻颠 + 圣诞老人双手抖动缰绳 + 帽尖白绒球迎风跳动
+    } else if(tag >= 7.0){
+      // 鹿蹄下 → 雪橇尾后翻涌的银白极光星尘云海
+      float sW = fract(fract(tag) + uTime * 0.40);
+      dx = sW * 5.0;
+      dy = -pow(sW, 1.2) * 0.55 + sin(sW * 7.0 - uTime * 3.0) * 0.06;
+      dz = (aRnd.z - 0.5) * 0.9 * sW;
+      wakeFade = mix(1.0, smoothstep(0.0, 0.10, sW) * smoothstep(1.0, 0.70, sW), uW.z);
+    } else if(tag >= 6.0){
+      // 雪橇轻颠 + 圣诞老人右手高举挥手 + 左手抖缰 + 车尾宫灯摇曳
       dx = sin(spd) * 0.018;
       dy = sin(spd - 1.45) * 0.034;
-      if(tag > 4.80){
-        dx += cos(spd - 2.4) * 0.028;
-        dy += sin(spd - 2.4) * 0.050;
-      } else if(tag > 4.08){
-        float armK = clamp((tag - 4.10) / 0.38, 0.0, 1.0);
+      if(tag > 6.90){
+        dx += sin(uTime * 2.6) * 0.035;
+      } else if(tag > 6.50){
+        float armK = clamp((tag - 6.55) / 0.30, 0.0, 1.0);
+        dx += sin(uTime * 7.5) * 0.10 * armK * armK;
+        dz += cos(uTime * 7.5) * 0.04 * armK;
+      } else if(tag > 6.08){
+        float armK = clamp((tag - 6.10) / 0.32, 0.0, 1.0);
         dx += sin(spd - 0.65) * 0.045 * armK;
         dy += cos(spd - 0.65) * 0.030 * armK;
       }
-    } else if(tag >= 3.0){
-      // 缰绳：前端随双鹿起伏，后端随圣诞老人双手拉拽，中段弹性波动
+    } else if(tag >= 5.0){
+      // 长缰绳：前端随领头鹿起伏，后端随圣诞老人拉拽，中段弹性波动
       float sR = fract(tag);
-      float dDy = 0.5 * (sin(spd - 0.6) + sin(spd + 2.45 - 0.6)) * 0.055 + 0.38 * 0.5 * (sin(spd - 1.15) + sin(spd + 2.45 - 1.15)) * 0.072;
+      float dDy = sin(spd - 0.6) * 0.055;
       float sDy = sin(spd - 1.45) * 0.034 + cos(spd - 0.65) * 0.030;
       float sDx = sin(spd) * 0.018 + sin(spd - 0.65) * 0.045;
       dx = mix(0.0, sDx, sR);
-      dy = mix(dDy, sDy, sR) + sin(spd * 2.0 - sR * 4.5) * 0.026 * sin(sR * 3.14159);
+      dy = mix(dDy, sDy, sR) + sin(spd * 2.0 - sR * 6.0) * 0.03 * sin(sR * 3.14159);
     } else if(tag >= 1.0){
-      // 双鹿躯干腾跃 + 昂首点步律动
-      float deer = tag >= 2.0 ? 1.0 : 0.0;
+      // 四鹿躯干腾跃 + 昂首点步律动（错拍）
+      float deer = floor(tag) - 1.0;
       float hK = fract(tag);
-      float bPh = spd + deer * 2.45;
+      float bPh = spd + deer * 1.57;
       dy = sin(bPh - 0.6)*0.055 + hK*sin(bPh - 1.15)*0.072;
       dx = cos(bPh)*0.020 + hK*cos(bPh - 1.15)*0.026;
     }
-    // 转入雪橇 7.5° 腾空仰角坐标系
-    float ct = 0.99156, st = 0.12963;
-    p.x += (dx * ct + dy * st) * 0.96 * uW.z;
-    p.y += (-dx * st + dy * ct) * 0.96 * uW.z;
+    float ct = 0.99340, st = 0.11475;
+    p.x += (dx * ct + dy * st) * 0.84 * uW.z;
+    p.y += (-dx * st + dy * ct) * 0.84 * uW.z;
     p.z += dz * uW.z;
+  }
+  // 星光云：星云丝缕缓缓翻涌流动
+  if(uW.y > 0.001){
+    p += vec3(sin(uTime*0.45 + aT1.y*1.8 + sd*3.0), cos(uTime*0.38 + aT1.x*1.6), sin(uTime*0.41 + aT1.x*1.3 + aT1.y))*0.06*uW.y;
+  }
+  // 爱心：心跳脉动
+  if(uW.w > 0.001){
+    float beat = pow(max(0.0, sin(uTime*2.6)), 10.0)*0.06;
+    vec3 hc = vec3(0.0, 2.15, 0.0);
+    p = mix(p, hc + (p - hc)*(1.0 + beat), uW.w);
+  }
+  // 圣诞树专属：矩阵数据雨垂直下落 / 暖金小爱心轻浮
+  if(uW.x > 0.001){
+    if(aCol.a > 5.5 && aCol.a < 6.5){
+      float H = 5.5;
+      float ny = 0.10 + mod(aT0.y - 0.10 - uTime*(1.1 + aRnd.z*0.9), H);
+      p.y += (ny - aT0.y)*uW.x;
+    } else if(aCol.a > 6.5){
+      p.y += sin(uTime*1.3 + sd*20.0)*0.09*uW.x;
+    }
   }
   // 手势张开：3D 漫天星海爆发（uScatter 0→1，保留少量中央螺旋骨架光带，其余粒子向四周 3D 空间旋转漫散）
   if(uScatter > 0.0005){
@@ -475,7 +500,13 @@ void main(){
   gl_Position = uViewProj*wp;
   float tw = 0.5 + 0.5*sin(uTime*(0.9 + aRnd.z*3.4) + aRnd.w*6.2831);
   float kind = aCol.a;
+  float galStar = aGal.w >= 2.0 ? 1.0 : 0.0;
+  float hrtStar = aHrt.w >= 2.0 ? 1.0 : 0.0;
+  float galSz = galStar > 0.5 ? (0.075 + 0.05*aRnd.z) : (0.024 + 0.026*aRnd.w);
+  float hrtSz = hrtStar > 0.5 ? (0.07 + 0.05*aRnd.z) : (0.020 + 0.022*aRnd.w);
   float baseSz = mix(aRnd.y, clamp(aRnd.y, 0.026, 0.052), uW.z);
+  baseSz = mix(baseSz, galSz, uW.y);
+  baseSz = mix(baseSz, hrtSz, uW.w);
   float size = baseSz*uSizeMul*(0.76 + 0.48*tw*mix(1.0, 0.45, uW.z));
   if(kind > 1.5 && kind < 2.5) size *= 1.0 + uAudio*0.85;
   float vis = uWCloud > 0.001 ? ribAlpha : gk;
@@ -486,14 +517,30 @@ void main(){
   vec3 c = aCol.rgb;
   if(kind < 0.5) c = mix(c, uAlt*0.52 + c*0.48, clamp(1.0 - uW.x - uW.z, 0.0, 1.0)*0.85);
   if(uW.z > 0.001) c = mix(c, aCol2.rgb, smoothstep(0.0, 0.85, uW.z));
+  if(uW.y > 0.001) c = mix(c, aGal.rgb, smoothstep(0.0, 0.85, uW.y));
+  if(uW.w > 0.001){
+    // 沿丝带流动的高光脉冲
+    float flow = fract(fract(aHrt.w) - uTime*0.22);
+    float pulse = 0.65 + 0.9*smoothstep(0.88, 1.0, flow);
+    c = mix(c, aHrt.rgb*pulse, smoothstep(0.0, 0.85, uW.w));
+  }
+  // 切换形态生成特效：由中心向外扫描点亮，前沿炽白流光
+  float sweepVis = 1.0, sweepFront = 0.0;
+  if(uSweep < 1.95){
+    float key = clamp(length(p - vec3(0.0, 2.2, 0.0))/4.2, 0.0, 1.0)*0.78 + sd*0.22;
+    sweepVis = smoothstep(key - 0.10, key, uSweep);
+    sweepFront = sweepVis*(1.0 - sweepVis)*4.0;
+    c += vec3(1.0, 0.95, 0.9)*sweepFront*1.1;
+  }
   // S 形星尘丝带阶段：银白+微金星尘质感（贴近参考视频 n1 / n2）
   if(uWCloud > 0.001) c = mix(c, mix(vec3(0.86, 0.93, 1.0), uAlt, 0.24)*(0.75 + 0.55*fract(sd*7.3)), uWCloud);
   // 编织前沿流光增亮（丝绸下摆质感）
   c += mix(vec3(0.86, 0.93, 1.0), uAlt, 0.35)*front*0.85;
   float rf = uReflect < 0.99 ? exp(-abs(p.y)*0.78)*uReflect : 1.0;
   float slMul = (kind > 0.5 && kind < 4.5) ? mix(uStarlight, max(uStarlight, 0.88), uW.z) : 1.0;
-  vCol = vec4(c*uBright*slMul*rf*(0.78 + 0.44*tw*mix(1.0, 0.45, uW.z)), rev*vis*wakeFade);
-  vKind = uWCloud > 0.001 ? 1.0 : (uW.z > 0.5 ? 0.0 : kind);
+  gl_PointSize = clamp(gl_PointSize*mix(0.3, 1.0, sweepVis)*(1.0 + sweepFront*1.2), 1.0, 96.0);
+  vCol = vec4(c*uBright*slMul*rf*(0.78 + 0.44*tw*mix(1.0, 0.45, uW.z)), rev*vis*wakeFade*mix(0.08, 1.0, sweepVis));
+  vKind = uWCloud > 0.001 ? 1.0 : (uW.z > 0.5 ? 0.0 : (uW.y > 0.5 ? (galStar > 0.5 ? 2.0 : 1.0) : (uW.w > 0.5 ? (hrtStar > 0.5 ? 2.0 : 1.0) : (kind > 5.5 ? 1.0 : kind))));
   vAdd = (uReflect < 0.99 || uWCloud > 0.001 || (uGrow < 0.999 && front > 0.35)) ? 1.0 : 0.0;
 }`;
 const FS_PARTICLE = GLSL_HEAD + `

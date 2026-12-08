@@ -108,6 +108,8 @@ function buildWorld() {
     { loc: 3, size: 3, data: pd.T[3] }, { loc: 4, size: 3, data: pd.T[4] }, { loc: 5, size: 3, data: pd.T[5] },
     { loc: 6, size: 4, data: pd.col }, { loc: 7, size: 4, data: pd.rn }, { loc: 8, size: 1, data: pd.grow },
     { loc: 9, size: 4, data: pd.sleighCol },
+    { loc: 10, size: 4, data: pd.galaxyCol },
+    { loc: 11, size: 4, data: pd.heartCol },
   ]);
 
   // 挂饰
@@ -220,6 +222,16 @@ function updateCamera() {
 }
 
 // 自底向上随双股交叉光束生长：与粒子着色器里的 gk 保持一致（挂饰 / 礼盒 / 照片用）
+// 切换生成特效：圣诞树 → 自底向上重新织树；其它形态 → 中心向外扫描点亮 + 光环与星爆
+function startGenFx(shape) {
+  if (shape === 'tree') { World.grow = 0; World.growAnim = true; }
+  else World.sweep = 0;
+  try {
+    const col = shape === 'heart' ? [1.0, 0.45, 0.9] : shape === 'galaxy' ? [1.0, 0.75, 0.45] : shape === 'wreath' ? [0.85, 0.92, 1.0] : [1.0, 0.93, 0.70];
+    FX.ring(0.05, TREE.R * 0.5, TREE.R * 3.4, 2.0, col, 240, 0.08);
+    if (shape !== 'tree') FX.burst([0, 2.2, 0], 140, 3.4, col, 1.6, 0.12, 1.2);
+  } catch (e) { /* 忽略 */ }
+}
 function growFactor(y) {
   if (World.grow >= 0.999) return 1;
   const g = clamp(y / TREE.H, 0, 1);
@@ -418,6 +430,7 @@ function renderFrame() {
   gl.uniform1f(u.uBright, CFG.brightness);
   gl.uniform1f(u.uStarlight, CFG.starlight);
   gl.uniform1f(u.uWCloud, World.wCloud);
+  gl.uniform1f(u.uSweep, World.sweep == null ? 2 : World.sweep);
   gl.uniform1f(u.uGrow, World.grow);
   gl.uniform1f(u.uSpin, World.spin);
   gl.uniform1f(u.uGrowTop, World.growTop);
